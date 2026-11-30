@@ -1,0 +1,15 @@
+@model EvcilHayvan
+@{ ViewData["Title"] = "Bilgileri Düzenle"; }
+
+<h2>@Model.Ad — Bilgileri Düzenle</h2>
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

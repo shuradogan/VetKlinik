@@ -1,0 +1,97 @@
+@model EvcilHayvanDetayViewModel
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = h.Ad;
+    var bugun = DateTime.Today;
+    var yas = bugun.Year - h.DogumTarihi.Year - (bugun.DayOfYear < h.DogumTarihi.DayOfYear ? 1 : 0);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@h.Ad</h2>
+        <span class="text-muted">@h.Tur @(h.Irk is null ? "" : "· " + h.Irk) · @yas yaşında · @h.Kilo kg</span>
+    </div>
+    <div>
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@h.Id" class="btn btn-success">Randevu Al</a>
+        }
+        <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-outline-secondary">Düzenle</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Aşı Takvimi</strong>
+                <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-evcilHayvanId="@h.Id" class="btn btn-sm btn-primary">+ Aşı Ekle</a>
+            </div>
+            <div class="card-body">
+                <h6>Yaklaşan aşılar</h6>
+                @if (Model.AsiTakvimi.YaklasanAsilar.Count == 0)
+                {
+                    <p class="text-muted">Yaklaşan aşı yok.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled">
+                        @foreach (var a in Model.AsiTakvimi.YaklasanAsilar)
+                        {
+                            var kalanGun = (a.SonrakiDozTarihi!.Value - bugun).Days;
+                            <li class="mb-1">
+                                <span class="badge @(kalanGun <= 7 ? "bg-danger" : "bg-info text-dark")">@kalanGun gün</span>
+                                @a.AsiAdi – @a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <h6 class="mt-3">Tüm aşı kayıtları</h6>
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Aşı</th><th>Yapıldı</th><th>Sonraki</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var a in Model.AsiTakvimi.TumAsilar)
+                        {
+                            <tr>
+                                <td>@a.AsiAdi</td>
+                                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                    <form asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Aşı kaydı silinsin mi?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Randevu ve Muayene Geçmişi</strong></div>
+            <div class="card-body">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th>Muayene Notu</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in h.Randevular.OrderByDescending(x => x.Baslangic))
+                        {
+                            <tr>
+                                <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@(r.Hizmet?.Ad)</td>
+                                <td>@(r.Veteriner?.AdSoyad)</td>
+                                <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.Ad()</span></td>
+                                <td class="small">@r.MuayeneNotu</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
