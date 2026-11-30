@@ -1,0 +1,48 @@
+@model VeterinerFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="AdSoyad" class="form-label"></label>
+    <input asp-for="AdSoyad" class="form-control" />
+    <span asp-validation-for="AdSoyad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="UzmanlikAlanlari" class="form-label"></label>
+    <input asp-for="UzmanlikAlanlari" class="form-control" placeholder="Küçük hayvan, Cerrahi, Dermatoloji" />
+    <div class="form-text">Birden fazlaysa virgülle ayır.</div>
+    <span asp-validation-for="UzmanlikAlanlari" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefon" class="form-label"></label>
+    <input asp-for="Telefon" class="form-control" />
+    <span asp-validation-for="Telefon" class="text-danger"></span>
+</div>
+
+@if (Model.Id == 0)
+{
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Sifre" class="form-label"></label>
+        <input asp-for="Sifre" class="form-control" />
+        <span asp-validation-for="Sifre" class="text-danger"></span>
+    </div>
+}
+else
+{
+    <p class="text-muted">Giriş e-postası: @(Model.Email ?? "-")</p>
+}
+
+<div class="mb-3">
+    <label class="form-label">Verebildiği Hizmetler</label>
+    @foreach (var h in Model.TumHizmetler)
+    {
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@h.Id"
+                   id="hizmet-@h.Id" checked="@(Model.SeciliHizmetIdleri.Contains(h.Id))" />
+            <label class="form-check-label" for="hizmet-@h.Id">@h.Ad (@h.SureDakika dk)</label>
+        </div>
+    }
+</div>

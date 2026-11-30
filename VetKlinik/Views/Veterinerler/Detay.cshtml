@@ -1,0 +1,62 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var gunSirasi = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+                            DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+    var tarihBicimi = CultureInfo.CurrentCulture.DateTimeFormat; // Türkçe gün adları
+}
+
+<h2>@Model.AdSoyad</h2>
+<p class="text-muted">@Model.UzmanlikAlanlari · @(Model.Kullanici?.Email ?? "Giriş hesabı yok")</p>
+<p>
+    <strong>Verdiği hizmetler:</strong>
+    @(Model.Hizmetler.Any() ? string.Join(", ", Model.Hizmetler.Select(x => x.Ad)) : "Henüz hizmet seçilmedi")
+</p>
+
+<h4 class="mt-4">Haftalık Çalışma Saatleri</h4>
+<table class="table table-sm align-middle w-auto">
+    <thead><tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var m in Model.Musaitlikler.OrderBy(x => Array.IndexOf(gunSirasi, x.Gun)).ThenBy(x => x.BaslangicSaati))
+        {
+            <tr>
+                <td>@tarihBicimi.GetDayName(m.Gun)</td>
+                <td>@m.BaslangicSaati.ToString("HH:mm")</td>
+                <td>@m.BitisSaati.ToString("HH:mm")</td>
+                <td>
+                    <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post"
+                          onsubmit="return confirm('Bu saat aralığı silinsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h5 class="mt-4">Yeni Çalışma Saati Ekle</h5>
+<form asp-action="MusaitlikEkle" method="post" class="row g-2 align-items-end" style="max-width: 640px;">
+    <input type="hidden" name="veterinerId" value="@Model.Id" />
+    <div class="col-md-4">
+        <label class="form-label">Gün</label>
+        <select name="gun" class="form-select">
+            @foreach (var g in gunSirasi)
+            {
+                <option value="@((int)g)">@tarihBicimi.GetDayName(g)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Başlangıç</label>
+        <input type="time" name="baslangic" class="form-control" value="09:00" required />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Bitiş</label>
+        <input type="time" name="bitis" class="form-control" value="17:00" required />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-success w-100">Ekle</button>
+    </div>
+</form>
+
+<a asp-action="Index" class="btn btn-link mt-3">← Hekim listesine dön</a>

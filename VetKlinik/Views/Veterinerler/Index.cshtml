@@ -1,0 +1,32 @@
+@model IEnumerable<Veteriner>
+@{ ViewData["Title"] = "Veterinerler"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veteriner Hekimler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Hekim</a>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>Ad Soyad</th><th>Uzmanlık</th><th>Verdiği Hizmetler</th><th>Giriş Hesabı</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td>@v.AdSoyad</td>
+                <td>@v.UzmanlikAlanlari</td>
+                <td>@(string.Join(", ", v.Hizmetler.Select(x => x.Ad)))</td>
+                <td>@(v.Kullanici?.Email ?? "-")</td>
+                <td class="text-end">
+                    <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Çalışma Saatleri</a>
+                    <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Bu hekim ve giriş hesabı silinsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

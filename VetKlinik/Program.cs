@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 // --- Kültür: Türkçe tarih ve gün adları, ama ondalık ayırıcı nokta ---
 // jQuery Validation sayıları "250.50" biçiminde bekler; sunucu da aynı biçimi okusun.
@@ -72,7 +73,10 @@ builder.Services.AddControllersWithViews(options =>
         // API cevaplarında Türkçe karakterler kodlanmadan görünsün
         options.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
     });
-
+// --- Servis katmanı (iş kuralları burada) ---
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IAsiService, AsiService>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
 var app = builder.Build();
 
 // --- Veritabanını güncelle ve başlangıç verisini ekle ---
