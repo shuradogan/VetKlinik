@@ -1,0 +1,73 @@
+@model AdminPanelViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+    var kartlar = new (string Baslik, int Sayi)[]
+    {
+        ("Hizmet", Model.HizmetSayisi),
+        ("Veteriner", Model.VeterinerSayisi),
+        ("Üye", Model.UyeSayisi),
+        ("Evcil Hayvan", Model.EvcilHayvanSayisi),
+        ("Bekleyen Randevu", Model.BekleyenRandevuSayisi),
+        ("Bugünkü Randevu", Model.BugunkuRandevuSayisi)
+    };
+}
+
+<h2 class="mb-4">Admin Paneli</h2>
+
+<div class="row g-3 mb-4">
+    @foreach (var k in kartlar)
+    {
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="fs-3 fw-bold">@k.Sayi</div>
+                    <div class="text-muted small">@k.Baslik</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mb-4 d-flex flex-wrap gap-2">
+    <a asp-controller="Randevular" asp-action="Index" asp-route-durum="0" class="btn btn-warning">Bekleyen Randevular</a>
+    <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-primary">Hizmetler</a>
+    <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-primary">Veterinerler</a>
+    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-primary">Evcil Hayvanlar</a>
+    <a asp-action="KlinikAyarlari" class="btn btn-outline-secondary">Klinik Ayarları</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <strong>Hizmet Türüne Göre Randevu ve Ciro</strong>
+        <span class="small text-muted">(onaylanan ve tamamlanan randevular)</span>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-auto"><input type="date" name="baslangic" value="@(Model.Baslangic?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+            <div class="col-auto"><input type="date" name="bitis" value="@(Model.Bitis?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+            <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Filtrele</button></div>
+        </form>
+
+        <table class="table table-sm align-middle">
+            <thead><tr><th>Hizmet</th><th class="text-end">Randevu Sayısı</th><th class="text-end">Ciro</th></tr></thead>
+            <tbody>
+                @foreach (var satir in Model.HizmetRaporu)
+                {
+                    <tr>
+                        <td>@satir.HizmetAdi</td>
+                        <td class="text-end">@satir.RandevuSayisi</td>
+                        <td class="text-end">@satir.ToplamCiro.ToString("N2") TL</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td>Toplam</td>
+                    <td class="text-end">@(Model.HizmetRaporu.Sum(x => x.RandevuSayisi))</td>
+                    <td class="text-end">@(Model.HizmetRaporu.Sum(x => x.ToplamCiro).ToString("N2")) TL</td>
+                </tr>
+            </tfoot>
+        </table>
+        <p class="small text-muted mb-0">Aynı rapor JSON olarak: <code>/api/raporlar/hizmetler</code></p>
+    </div>
+</div>

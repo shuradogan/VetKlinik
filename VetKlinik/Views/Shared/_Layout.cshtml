@@ -42,12 +42,23 @@
                     <ul class="navbar-nav">
                      @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <li class="nav-item"><span class="nav-link text-muted">@User.Identity.Name</span></li>
+                    <ul class="navbar-nav">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item"><span class="nav-link text-muted">@User.Identity.Name</span></li>
+        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="McpToken">MCP Token</a></li>
         <li class="nav-item">
             <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
                 <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
             </form>
         </li>
+    }
+    else
+    {
+        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş</a></li>
+        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a></li>
+    }
+</ul>
     }
     else
     {

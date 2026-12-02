@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;   // [Authorize] için
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Models;
 using VetKlinik.ViewModels;
+using VetKlinik.Services;                   // ITokenService için
 
 namespace VetKlinik.Controllers;
 
@@ -69,4 +71,20 @@ public class HesapController(
     }
 
     public IActionResult ErisimEngellendi() => View();
+        // MCP istemcisi (MCP Inspector, VS Code) için kişisel erişim token'ı
+    [Authorize]
+    [HttpGet]
+    public IActionResult McpToken() => View();
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> McpToken([FromServices] ITokenService tokenService)
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici is null) return Challenge();
+
+        ViewBag.Token = await tokenService.TokenUretAsync(kullanici);
+        return View();
+    }
 }

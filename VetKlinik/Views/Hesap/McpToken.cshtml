@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "MCP Token";
+    var token = ViewBag.Token as string;
+    var mcpAdresi = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+
+<h2>MCP Erişim Token'ı</h2>
+<p style="max-width: 720px;">
+    Yapay zekâ asistanının (MCP Inspector, VS Code) senin adına bu uygulamadaki araçları çağırabilmesi için
+    bir token oluştur. Token 7 gün geçerlidir ve sadece senin verilerine erişir. Kimseyle paylaşma, GitHub'a koyma.
+</p>
+
+<form asp-action="McpToken" method="post" class="mb-3">
+    <button type="submit" class="btn btn-primary">Yeni Token Oluştur</button>
+</form>
+
+@if (token is not null)
+{
+    <div class="mb-3" style="max-width: 720px;">
+        <label class="form-label">Token</label>
+        <textarea class="form-control font-monospace" rows="5" readonly onclick="this.select()">@token</textarea>
+    </div>
+    <div class="card" style="max-width: 720px;">
+        <div class="card-body small">
+            <p class="mb-1"><strong>MCP adresi:</strong> <code>@mcpAdresi</code></p>
+            <p class="mb-0"><strong>Başlık:</strong> <code>Authorization: Bearer</code> ve ardından yukarıdaki token</p>
+        </div>
+    </div>
+}
