@@ -1,0 +1,103 @@
+@model List<Randevu>
+@{
+    bool admin = User.IsInRole(Roller.Admin);
+    bool hekim = User.IsInRole(Roller.Veteriner);
+    bool uye = User.IsInRole(Roller.Uye);
+    ViewData["Title"] = admin ? "Tüm Randevular" : hekim ? "Hekim Paneli" : "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@ViewData["Title"]</h2>
+    @if (uye)
+    {
+        <a asp-action="Create" class="btn btn-success">+ Randevu Al</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="durum" asp-items="ViewBag.Durumlar" class="form-select">
+            <option value="">Tüm durumlar</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Gösterilecek randevu yok.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Evcil Hayvan</th>
+                <th>Hizmet</th>
+                <th>Hekim</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy ddd HH:mm") - @r.Bitis.ToString("HH:mm")</td>
+                    <td>
+                        @(r.EvcilHayvan?.Ad)
+                        @if (admin || hekim)
+                        {
+                            <div class="small text-muted">Sahibi: @(r.EvcilHayvan?.Sahip?.AdSoyad)</div>
+                        }
+                    </td>
+                    <td>@(r.Hizmet?.Ad) <span class="small text-muted">(@r.SureDakika dk)</span></td>
+                    <td>@(r.Veteriner?.AdSoyad)</td>
+                    <td class="text-nowrap">@r.Ucret.ToString("N2") TL</td>
+                    <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.Ad()</span></td>
+                    <td class="text-end text-nowrap">
+                        @if ((admin || hekim) && r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                            <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                        @if (hekim && (r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi))
+                        {
+                            <a asp-action="MuayeneNotu" asp-route-id="@r.Id" class="btn btn-sm btn-primary">
+                                @(r.Durum == RandevuDurumu.Tamamlandi ? "Notu Düzenle" : "Tamamla / Not Gir")
+                            </a>
+                        }
+                        @if (uye && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi) && r.Baslangic > DateTime.Now)
+                        {
+                            <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevu iptal edilsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">İptal Et</button>
+                            </form>
+                        }
+                        @if (admin)
+                        {
+                            <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevu kalıcı olarak silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-dark">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+                @if (!string.IsNullOrEmpty(r.MuayeneNotu))
+                {
+                    <tr class="table-light">
+                        <td colspan="7" class="small"><strong>Muayene notu:</strong> @r.MuayeneNotu</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}

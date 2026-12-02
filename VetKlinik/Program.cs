@@ -77,6 +77,7 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiService, AsiService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IRaporService, RaporService>();
 var app = builder.Build();
 
 // --- Veritabanını güncelle ve başlangıç verisini ekle ---

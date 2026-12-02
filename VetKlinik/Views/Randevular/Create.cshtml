@@ -1,0 +1,134 @@
+@model RandevuOlusturViewModel
+@{ ViewData["Title"] = "Randevu Al"; }
+
+<h2>Randevu Al</h2>
+
+@if (!((SelectList)ViewBag.Hayvanlar).Any())
+{
+    <div class="alert alert-warning">
+        Randevu almak için önce bir evcil hayvan eklemelisin.
+        <a asp-controller="EvcilHayvanlar" asp-action="Create">Evcil hayvan ekle</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger fw-bold mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="EvcilHayvanId" class="form-label"></label>
+                    <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select">
+                        <option value="">-- Seçin --</option>
+                    </select>
+                    <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HizmetId" class="form-label"></label>
+                    <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select">
+                        <option value="">-- Seçin --</option>
+                    </select>
+                    <span asp-validation-for="HizmetId" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        <input asp-for="Tarih" class="form-control" />
+                        <span asp-validation-for="Tarih" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                        <button type="button" id="saatleriGetir" class="btn btn-outline-primary w-100">Uygun saatleri göster</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-7 mb-3">
+                        <label asp-for="VeterinerId" class="form-label"></label>
+                        <select asp-for="VeterinerId" asp-items="ViewBag.Hekimler" class="form-select">
+                            <option value="">-- Seçin --</option>
+                        </select>
+                        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        <label asp-for="Saat" class="form-label"></label>
+                        <input asp-for="Saat" type="time" step="900" asp-format="{0:HH:mm}" class="form-control" />
+                        <span asp-validation-for="Saat" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">Randevu Talebi Gönder</button>
+            </form>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Boş saatler</strong></div>
+                <div class="card-body" id="uygunSaatler">
+                    <p class="text-muted mb-0">Hizmet ve tarih seçip "Uygun saatleri göster" butonuna bas. Bir saate tıklayınca hekim ve saat forma yazılır.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const kutu = document.getElementById('uygunSaatler');
+        const buton = document.getElementById('saatleriGetir');
+
+        if (buton) {
+            buton.addEventListener('click', async () => {
+                const hizmetId = document.getElementById('HizmetId').value;
+                const tarih = document.getElementById('Tarih').value;
+                if (!hizmetId || !tarih) {
+                    kutu.innerHTML = '<p class="text-danger mb-0">Önce hizmet ve tarih seç.</p>';
+                    return;
+                }
+                kutu.innerHTML = '<p class="text-muted mb-0">Yükleniyor...</p>';
+
+                // REST API çağrısı (fetch): sunucu JSON döner
+                const cevap = await fetch(`/api/randevular/uygun-saatler?hizmetId=${hizmetId}&tarih=${tarih}`);
+                const veri = await cevap.json();
+                if (!cevap.ok) {
+                    kutu.innerHTML = `<p class="text-danger mb-0">${veri.mesaj ?? 'Saatler alınamadı.'}</p>`;
+                    return;
+                }
+                if (veri.length === 0) {
+                    kutu.innerHTML = '<p class="text-muted mb-0">Bu gün için boş saat yok. Başka bir gün dene.</p>';
+                    return;
+                }
+
+                // Saatleri hekime göre grupla
+                const gruplar = {};
+                for (const s of veri) {
+                    (gruplar[s.veterinerId] ??= { ad: s.veterinerAdi, saatler: [] })
+                        .saatler.push(s.baslangic.substring(11, 16)); // "2026-11-25T09:00:00" -> "09:00"
+                }
+
+                let html = '';
+                for (const [vetId, g] of Object.entries(gruplar)) {
+                    html += `<div class="mb-3"><strong>${g.ad}</strong><div class="mt-1">`;
+                    for (const saat of g.saatler) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-success me-1 mb-1 saat-sec" data-vet="${vetId}" data-saat="${saat}">${saat}</button>`;
+                    }
+                    html += '</div></div>';
+                }
+                kutu.innerHTML = html;
+            });
+
+            // Bir saate tıklanınca hekim ve saat alanlarını doldur
+            kutu.addEventListener('click', (e) => {
+                const secilen = e.target.closest('.saat-sec');
+                if (!secilen) return;
+                document.getElementById('VeterinerId').value = secilen.dataset.vet;
+                document.getElementById('Saat').value = secilen.dataset.saat;
+                kutu.querySelectorAll('.saat-sec').forEach(b => b.classList.remove('active'));
+                secilen.classList.add('active');
+            });
+        }
+    </script>
+}
