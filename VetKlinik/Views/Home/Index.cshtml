@@ -1,8 +1,42 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<Hizmet>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as Klinik;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3">
+    <h1 class="display-6 fw-bold">@(klinik?.Ad ?? "Veteriner Kliniği")</h1>
+    <p class="fs-5">Evcil dostun için online randevu, aşı takibi ve muayene geçmişi tek yerde.</p>
+    <p class="text-muted">
+        @(klinik?.Adres) · @(klinik?.Telefon) · Çalışma saatleri:
+        @(klinik?.AcilisSaati.ToString("HH:mm"))–@(klinik?.KapanisSaati.ToString("HH:mm"))
+    </p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary btn-lg">Üye Ol</a>
+        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-secondary btn-lg">Giriş Yap</a>
+    }
+    else if (User.IsInRole(Roller.Uye))
+    {
+        <a asp-controller="Randevular" asp-action="Create" class="btn btn-success btn-lg">Randevu Al</a>
+    }
+</div>
+
+<h3 class="mb-3">Hizmetlerimiz</h3>
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">@h.Ad</h5>
+                    <p class="card-text text-muted">@h.Aciklama</p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between">
+                    <span>@h.SureDakika dk</span>
+                    <strong>@h.Ucret.ToString("N2") TL</strong>
+                </div>
+            </div>
+        </div>
+    }
 </div>
