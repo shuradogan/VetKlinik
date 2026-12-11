@@ -113,3 +113,33 @@ public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiSe
         return RedirectToAction(nameof(Index));
     }
 }
+public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiService, IWebHostEnvironment env) : Controller
+{
+    private static readonly string[] IzinliUzantilar = [".jpg", ".jpeg", ".png", ".webp"];
+
+    // Fotoğrafı wwwroot/uploads altına rastgele adla kaydeder; sorun varsa ModelState'e hata yazar
+    private async Task<string?> FotografKaydetAsync(IFormFile? fotograf)
+    {
+        if (fotograf is null || fotograf.Length == 0) return null;
+
+        var uzanti = Path.GetExtension(fotograf.FileName).ToLowerInvariant();
+        if (!IzinliUzantilar.Contains(uzanti))
+        {
+            ModelState.AddModelError("fotograf", "Sadece jpg, png veya webp yükleyebilirsin.");
+            return null;
+        }
+        if (fotograf.Length > 2 * 1024 * 1024)
+        {
+            ModelState.AddModelError("fotograf", "Fotoğraf en fazla 2 MB olabilir.");
+            return null;
+        }
+
+        var klasor = Path.Combine(env.WebRootPath, "uploads");
+        Directory.CreateDirectory(klasor);
+        var dosyaAdi = $"{Guid.NewGuid()}{uzanti}"; // kullanıcının dosya adına güvenmiyoruz
+        await using var akis = System.IO.File.Create(Path.Combine(klasor, dosyaAdi));
+        await fotograf.CopyToAsync(akis);
+        return $"/uploads/{dosyaAdi}";
+    }
+
+    // ... diğer metotlar aynı kalır
