@@ -7,9 +7,15 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h2 class="mb-0">@h.Ad</h2>
-        <span class="text-muted">@h.Tur @(h.Irk is null ? "" : "· " + h.Irk) · @yas yaşında · @h.Kilo kg</span>
+    <div class="d-flex align-items-center gap-3">
+        @if (h.FotografYolu is not null)
+        {
+            <img src="@h.FotografYolu" alt="@h.Ad" class="rounded-circle" style="width: 72px; height: 72px; object-fit: cover;" />
+        }
+        <div>
+            <h2 class="mb-0">@h.Ad</h2>
+            <span class="text-muted">@h.Tur @(h.Irk is null ? "" : "· " + h.Irk) · @yas yaşında · @h.Kilo kg</span>
+        </div>
     </div>
     <div>
         @if (User.IsInRole(Roller.Uye))

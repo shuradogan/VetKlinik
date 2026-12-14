@@ -36,3 +36,15 @@
         <span asp-validation-for="Kilo" class="text-danger"></span>
     </div>
 </div>
+<div class="mb-3">
+    <label for="fotograf" class="form-label">Fotoğraf (isteğe bağlı, en fazla 2 MB)</label>
+    @if (Model.FotografYolu is not null)
+    {
+        <div class="mb-2">
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="rounded" style="height: 96px; object-fit: cover;" />
+            <div class="form-text">Yeni bir fotoğraf seçersen bu fotoğrafın yerine geçer.</div>
+        </div>
+    }
+    <input type="file" id="fotograf" name="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <span class="text-danger">@Html.ValidationMessage("fotograf")</span>
+</div>

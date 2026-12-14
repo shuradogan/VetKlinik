@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 *.db
 *.db-shm
 *.db-wal
+
+# Yüklenen evcil hayvan fotoğrafları
+**/wwwroot/uploads/

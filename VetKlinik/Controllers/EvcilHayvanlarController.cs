@@ -10,8 +10,14 @@ using VetKlinik.ViewModels;
 namespace VetKlinik.Controllers;
 
 [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
-public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiService) : Controller
+public class EvcilHayvanlarController(
+    ApplicationDbContext db,
+    IAsiService asiService,
+    IWebHostEnvironment env) : Controller
 {
+    private static readonly string[] IzinliUzantilar = [".jpg", ".jpeg", ".png", ".webp"];
+    private const long EnBuyukFotografBoyutu = 2 * 1024 * 1024; // 2 MB
+
     private bool AdminMi => User.IsInRole(Roller.Admin);
 
     // GÜVENLİK: üye sadece kendi hayvanlarını, admin hepsini görür.
@@ -27,6 +33,33 @@ public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiSe
     {
         if (hayvan.DogumTarihi > DateTime.Today)
             ModelState.AddModelError(nameof(hayvan.DogumTarihi), "Doğum tarihi gelecekte olamaz.");
+    }
+
+    // Fotoğrafı kontrol eder; sorun varsa ModelState'e hata yazar
+    private void FotografiDogrula(IFormFile? fotograf)
+    {
+        if (fotograf is null || fotograf.Length == 0) return;
+
+        var uzanti = Path.GetExtension(fotograf.FileName).ToLowerInvariant();
+        if (!IzinliUzantilar.Contains(uzanti))
+            ModelState.AddModelError("fotograf", "Sadece jpg, png veya webp yükleyebilirsin.");
+        else if (fotograf.Length > EnBuyukFotografBoyutu)
+            ModelState.AddModelError("fotograf", "Fotoğraf en fazla 2 MB olabilir.");
+    }
+
+    // Fotoğrafı wwwroot/uploads altına rastgele adla kaydeder ve adresini döner
+    private async Task<string?> FotografKaydetAsync(IFormFile? fotograf)
+    {
+        if (fotograf is null || fotograf.Length == 0) return null;
+
+        var klasor = Path.Combine(env.WebRootPath, "uploads");
+        Directory.CreateDirectory(klasor);
+        var uzanti = Path.GetExtension(fotograf.FileName).ToLowerInvariant();
+        var dosyaAdi = $"{Guid.NewGuid()}{uzanti}"; // kullanıcının dosya adına güvenmiyoruz
+
+        await using var akis = System.IO.File.Create(Path.Combine(klasor, dosyaAdi));
+        await fotograf.CopyToAsync(akis);
+        return $"/uploads/{dosyaAdi}";
     }
 
     public async Task<IActionResult> Index()
@@ -54,12 +87,14 @@ public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiSe
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = Roller.Uye)]
-    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan hayvan)
+    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan hayvan, IFormFile? fotograf)
     {
         TarihiDogrula(hayvan);
+        FotografiDogrula(fotograf);
         if (!ModelState.IsValid) return View(hayvan);
 
         hayvan.SahipId = User.KullaniciId(); // sahip formdan değil, giriş yapan kullanıcıdan gelir
+        hayvan.FotografYolu = await FotografKaydetAsync(fotograf);
         db.EvcilHayvanlar.Add(hayvan);
         await db.SaveChangesAsync();
 
@@ -76,15 +111,17 @@ public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiSe
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form)
+    public async Task<IActionResult> Edit(int id, [Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form, IFormFile? fotograf)
     {
         var hayvan = await ErisilebilirHayvanlar().FirstOrDefaultAsync(h => h.Id == id);
         if (hayvan is null) return NotFound();
 
         TarihiDogrula(form);
+        FotografiDogrula(fotograf);
         if (!ModelState.IsValid)
         {
             form.Id = id;
+            form.FotografYolu = hayvan.FotografYolu; // mevcut fotoğraf ekranda görünmeye devam etsin
             return View(form);
         }
 
@@ -93,6 +130,11 @@ public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiSe
         hayvan.Irk = form.Irk;
         hayvan.DogumTarihi = form.DogumTarihi;
         hayvan.Kilo = form.Kilo;
+
+        var yeniFotograf = await FotografKaydetAsync(fotograf);
+        if (yeniFotograf is not null)
+            hayvan.FotografYolu = yeniFotograf; // yeni fotoğraf seçilmediyse eskisi kalır
+
         await db.SaveChangesAsync();
 
         TempData["Basari"] = "Bilgiler güncellendi.";
@@ -113,33 +155,3 @@ public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiSe
         return RedirectToAction(nameof(Index));
     }
 }
-public class EvcilHayvanlarController(ApplicationDbContext db, IAsiService asiService, IWebHostEnvironment env) : Controller
-{
-    private static readonly string[] IzinliUzantilar = [".jpg", ".jpeg", ".png", ".webp"];
-
-    // Fotoğrafı wwwroot/uploads altına rastgele adla kaydeder; sorun varsa ModelState'e hata yazar
-    private async Task<string?> FotografKaydetAsync(IFormFile? fotograf)
-    {
-        if (fotograf is null || fotograf.Length == 0) return null;
-
-        var uzanti = Path.GetExtension(fotograf.FileName).ToLowerInvariant();
-        if (!IzinliUzantilar.Contains(uzanti))
-        {
-            ModelState.AddModelError("fotograf", "Sadece jpg, png veya webp yükleyebilirsin.");
-            return null;
-        }
-        if (fotograf.Length > 2 * 1024 * 1024)
-        {
-            ModelState.AddModelError("fotograf", "Fotoğraf en fazla 2 MB olabilir.");
-            return null;
-        }
-
-        var klasor = Path.Combine(env.WebRootPath, "uploads");
-        Directory.CreateDirectory(klasor);
-        var dosyaAdi = $"{Guid.NewGuid()}{uzanti}"; // kullanıcının dosya adına güvenmiyoruz
-        await using var akis = System.IO.File.Create(Path.Combine(klasor, dosyaAdi));
-        await fotograf.CopyToAsync(akis);
-        return $"/uploads/{dosyaAdi}";
-    }
-
-    // ... diğer metotlar aynı kalır

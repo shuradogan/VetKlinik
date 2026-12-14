@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -15,84 +15,78 @@
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                                <ul class="navbar-nav flex-grow-1">
-                     <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
-                      <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
-                      @if (User.IsInRole(Roller.Uye))
-                       {
-                         <li class="nav-item"><a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a></li>
-                          <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Create">Randevu Al</a></li>
+                    <!-- Soldaki menü: rolüne göre bağlantılar -->
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Create">Randevu Al</a></li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Hekim Paneli</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Hekim Paneli</a></li>
                         }
                         @if (User.IsInRole(Roller.Admin))
                         {
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Tüm Randevular</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Tüm Randevular</a></li>
                         }
                     </ul>
+
+                    <!-- Sağdaki menü: giriş yapmış kullanıcı ya da giriş/kayıt -->
                     <ul class="navbar-nav">
-                     @if (User.Identity?.IsAuthenticated == true)
-                    {
-                    <ul class="navbar-nav">
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <li class="nav-item"><span class="nav-link text-muted">@User.Identity.Name</span></li>
-        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="McpToken">MCP Token</a></li>
-        <li class="nav-item">
-            <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
-            </form>
-        </li>
-    }
-    else
-    {
-        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş</a></li>
-        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a></li>
-    }
-</ul>
-    }
-    else
-    {
-        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş</a></li>
-        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a></li>
-    }
-                </ul>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><span class="nav-link text-muted">@User.Identity.Name</span></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="McpToken">MCP Token</a></li>
+                            <li class="nav-item">
+                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                                    <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a></li>
+                        }
+                    </ul>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
-        @if (TempData["Basari"] is string basari)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @basari
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
-@if (TempData["Hata"] is string hata)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @hata
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
+            @if (TempData["Basari"] is string basari)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @basari
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] is string hata)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @hata
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

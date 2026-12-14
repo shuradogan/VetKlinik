@@ -28,6 +28,9 @@ public class EvcilHayvan
     [Display(Name = "Kilo (kg)")]
     public decimal Kilo { get; set; }
 
+    [Display(Name = "Fotoğraf")]
+    public string? FotografYolu { get; set; } // örn: /uploads/3f2a....jpg (isteğe bağlı)
+
     // Sahibi: Identity kullanıcısı. Bu değer formdan değil, giriş yapan kullanıcıdan alınır.
     public string SahipId { get; set; } = string.Empty;
     public ApplicationUser? Sahip { get; set; }

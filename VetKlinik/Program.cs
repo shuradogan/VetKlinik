@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using VetKlinik.Data;
+using VetKlinik.Extensions;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -38,6 +39,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>() // kayıt hatalarını Türkçe göster
     .AddDefaultTokenProviders();
 
 // --- Çerez ayarları (tarayıcı oturumu) ---
@@ -133,6 +135,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles(); // sonradan yüklenen dosyalar (wwwroot/uploads) için; MapStaticAssets sadece derleme anındaki dosyaları sunar
 app.UseRouting();
 
 app.UseAuthentication();
